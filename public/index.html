@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pokédex avancé</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand" data-view="search"><span class="pokeball"></span> Pokédex avancé</button>
+    <nav>
+      <button class="nav-btn active" data-view="search">Rechercher</button>
+      <button class="nav-btn" data-view="ranking">Classement</button>
+      <button class="nav-btn" data-view="compare">Comparer</button>
+      <button class="nav-btn" data-view="team">Équipe</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="search" class="view active">
+      <div class="hero">
+        <div>
+          <p class="eyebrow">R5.10 · Projet Pokémon</p>
+          <h1>Trouvez le Pokémon idéal.</h1>
+          <p>Combinez types, génération, statistiques et attaques apprises.</p>
+        </div>
+        <div class="hero-stat"><strong>1 351</strong><span>Pokémon</span></div>
+      </div>
+      <form id="search-form" class="panel filters">
+        <label>Recherche<input id="query" type="search" placeholder="Nom français ou anglais"></label>
+        <label>Type<select id="type-filter"><option value="">Tous les types</option></select></label>
+        <label>Génération<select id="generation-filter"><option value="">Toutes</option></select></label>
+        <label>Vitesse minimale<input id="speed-filter" type="number" min="0" max="200" placeholder="0"></label>
+        <label>Attaque connue<select id="move-filter"><option value="">Toutes les attaques</option></select></label>
+        <button class="primary" type="submit">Rechercher</button>
+      </form>
+      <div class="results-heading"><h2>Résultats</h2><span id="result-count"></span></div>
+      <div id="pokemon-grid" class="pokemon-grid"></div>
+      <button id="load-more" class="secondary hidden">Afficher plus</button>
+    </section>
+
+    <section id="ranking" class="view">
+      <div class="section-heading"><div><p class="eyebrow">Analyse</p><h1>Classement</h1></div></div>
+      <form id="ranking-form" class="panel inline-form">
+        <label>Type<select id="ranking-type"><option value="">Tous les types</option></select></label>
+        <label>Statistique
+          <select id="ranking-stat">
+            <option value="total_stats">Total</option>
+            <option value="pv">PV</option>
+            <option value="attaque">Attaque</option>
+            <option value="defense">Défense</option>
+            <option value="att_spe">Attaque spéciale</option>
+            <option value="def_spe">Défense spéciale</option>
+            <option value="vitesse">Vitesse</option>
+          </select>
+        </label>
+        <button class="primary" type="submit">Classer</button>
+      </form>
+      <div id="ranking-list" class="ranking-list"></div>
+    </section>
+
+    <section id="compare" class="view">
+      <div class="section-heading"><div><p class="eyebrow">Duel</p><h1>Comparer deux Pokémon</h1></div></div>
+      <div class="panel compare-selects">
+        <select id="compare-a"><option value="">Premier Pokémon</option></select>
+        <span>VS</span>
+        <select id="compare-b"><option value="">Second Pokémon</option></select>
+        <button id="compare-btn" class="primary">Comparer</button>
+      </div>
+      <div id="comparison" class="comparison"></div>
+    </section>
+
+    <section id="team" class="view">
+      <div class="section-heading"><div><p class="eyebrow">Préparation</p><h1>Équipe de combat</h1></div></div>
+      <div class="team-layout">
+        <div class="panel team-builder">
+          <h2>Composition</h2>
+          <div id="team-slots" class="team-slots"></div>
+          <label>Nom de l'équipe<input id="team-name" placeholder="Ma team"></label>
+          <label>Notes<textarea id="team-notes" rows="3" placeholder="Stratégie, conseils..."></textarea></label>
+          <button id="save-team" class="primary">Enregistrer l'équipe</button>
+        </div>
+        <div class="panel team-analysis">
+          <h2>Couverture offensive</h2>
+          <div id="coverage"></div>
+        </div>
+      </div>
+      <div class="panel saved-teams"><h2>Équipes enregistrées</h2><div id="saved-teams"></div></div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button id="modal-close" class="modal-close">×</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
