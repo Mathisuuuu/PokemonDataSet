@@ -1,0 +1,9 @@
+{
+  "name": "pokedex-avance",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "reset-db": "node server.js --reset"
+  }
+}
