@@ -5,5 +5,9 @@
   "scripts": {
     "start": "node server.js",
     "reset-db": "node server.js --reset"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "mongodb": "^7.10.1"
   }
 }
