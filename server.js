@@ -187,6 +187,18 @@ async function api(req, res, url) {
     return sendJson(res, 200, pokemon);
   }
 
+  if (req.method === "GET" && url.pathname === "/api/ranking") {
+    const type = url.searchParams.get("type");
+    const allowed = new Set(["total_stats", "pv", "attaque", "defense", "att_spe", "def_spe", "vitesse"]);
+    const stat = url.searchParams.get("stat") || "total_stats";
+    if (!allowed.has(stat)) return sendJson(res, 400, { error: "Statistique invalide" });
+    const limit = boundedNumber(url.searchParams.get("limit"), 20, 100) || 20;
+    const query = type ? { types: type } : {};
+    const rows = await db.collection("pokemon").find(query)
+      .sort({ [stat]: -1, nom: 1 }).limit(limit).toArray();
+    return sendJson(res, 200, rows.map(serializePokemon));
+  }
+
   return sendJson(res, 404, { error: "Route introuvable" });
 }
 
