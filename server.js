@@ -91,7 +91,102 @@ function sendJson(res, status, payload) {
   res.end(body);
 }
 
+function serializePokemon(document) {
+  if (!document) return null;
+  const { _id, ...pokemon } = document;
+  return {
+    ...pokemon,
+    types: pokemon.types || [],
+    stats: {
+      pv: pokemon.pv,
+      attaque: pokemon.attaque,
+      defense: pokemon.defense,
+      att_spe: pokemon.att_spe,
+      def_spe: pokemon.def_spe,
+      vitesse: pokemon.vitesse
+    }
+  };
+}
+
+function boundedNumber(value, fallback, maximum) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.max(0, Math.min(Math.floor(number), maximum));
+}
+
+async function getPokemonDetail(id) {
+  const pokemon = await db.collection("pokemon").findOne({ id });
+  if (!pokemon) return null;
+
+  const moveIds = [...new Set(pokemon.attaques.map(move => move.id))];
+  const moves = await db.collection("attaques")
+    .find({ id: { $in: moveIds } }, { projection: { _id: 0 } }).toArray();
+  const moveById = new Map(moves.map(move => [move.id, move]));
+  const result = serializePokemon(pokemon);
+  result.attaques = pokemon.attaques
+    .map(learnedMove => {
+      const move = moveById.get(learnedMove.id);
+      return move ? { ...move, methode: learnedMove.methode, niveau: learnedMove.niveau } : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => {
+      if (a.niveau == null && b.niveau != null) return 1;
+      if (a.niveau != null && b.niveau == null) return -1;
+      return (a.niveau ?? 0) - (b.niveau ?? 0) || a.nom.localeCompare(b.nom);
+    });
+  return result;
+}
+
 async function api(req, res, url) {
+  if (req.method === "GET" && url.pathname === "/api/options") {
+    const [types, generations, moves] = await Promise.all([
+      db.collection("types").find({}, { projection: { nom: 1, _id: 0 } }).sort({ id: 1 }).toArray(),
+      db.collection("pokemon").distinct("generation"),
+      db.collection("attaques").find({}, { projection: { id: 1, nom: 1, type: 1, _id: 0 } }).sort({ nom: 1 }).toArray()
+    ]);
+    return sendJson(res, 200, {
+      types: types.map(type => type.nom),
+      generations: generations.sort((a, b) => a - b),
+      moves
+    });
+  }
+
+  if (req.method === "GET" && url.pathname === "/api/pokemon") {
+    const search = (url.searchParams.get("q") || "").trim();
+    const type = url.searchParams.get("type");
+    const generation = url.searchParams.get("generation");
+    const minSpeed = boundedNumber(url.searchParams.get("minSpeed"), 0, Number.MAX_SAFE_INTEGER);
+    const move = boundedNumber(url.searchParams.get("move"), 0, Number.MAX_SAFE_INTEGER);
+    const limit = boundedNumber(url.searchParams.get("limit"), 30, 100) || 30;
+    const offset = boundedNumber(url.searchParams.get("offset"), 0, Number.MAX_SAFE_INTEGER);
+    const query = {};
+
+    if (search) {
+      const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      query.$or = [
+        { nom: { $regex: escapedSearch, $options: "i" } },
+        { nom_en: { $regex: escapedSearch, $options: "i" } }
+      ];
+    }
+    if (type) query.types = type;
+    if (generation) query.generation = Number(generation);
+    if (minSpeed) query.vitesse = { $gte: minSpeed };
+    if (move) query["attaques.id"] = move;
+
+    const [items, total] = await Promise.all([
+      db.collection("pokemon").find(query).sort({ nom: 1 }).skip(offset).limit(limit).toArray(),
+      db.collection("pokemon").countDocuments(query)
+    ]);
+    return sendJson(res, 200, { items: items.map(serializePokemon), total });
+  }
+
+  const detailMatch = url.pathname.match(/^\/api\/pokemon\/(\d+)$/);
+  if (req.method === "GET" && detailMatch) {
+    const pokemon = await getPokemonDetail(Number(detailMatch[1]));
+    if (!pokemon) return sendJson(res, 404, { error: "Pokémon introuvable" });
+    return sendJson(res, 200, pokemon);
+  }
+
   return sendJson(res, 404, { error: "Route introuvable" });
 }
 
