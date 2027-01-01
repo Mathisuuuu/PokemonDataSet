@@ -3,17 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explorez le Pokédex, comparez les Pokémon et préparez vos équipes.">
   <title>Pokédex avancé</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="topbar">
-    <button class="brand" data-view="search"><span class="pokeball"></span> Pokédex avancé</button>
-    <nav>
-      <button class="nav-btn active" data-view="search">Rechercher</button>
-      <button class="nav-btn" data-view="ranking">Classement</button>
-      <button class="nav-btn" data-view="compare">Comparer</button>
-      <button class="nav-btn" data-view="team">Équipe</button>
+    <button class="brand" type="button" data-view="search" aria-label="Retour au Pokédex">
+      <span class="pokeball" aria-hidden="true"></span>
+      <span>Pokédex <span class="brand-light">avancé</span></span>
+    </button>
+    <nav aria-label="Navigation principale">
+      <button class="nav-btn active" type="button" data-view="search">Rechercher</button>
+      <button class="nav-btn" type="button" data-view="ranking">Classement</button>
+      <button class="nav-btn" type="button" data-view="compare">Comparer</button>
+      <button class="nav-btn" type="button" data-view="team">Équipe</button>
     </nav>
   </header>
 
@@ -35,9 +39,9 @@
         <label>Attaque connue<select id="move-filter"><option value="">Toutes les attaques</option></select></label>
         <button class="primary" type="submit">Rechercher</button>
       </form>
-      <div class="results-heading"><h2>Résultats</h2><span id="result-count"></span></div>
-      <div id="pokemon-grid" class="pokemon-grid"></div>
-      <button id="load-more" class="secondary hidden">Afficher plus</button>
+      <div class="results-heading"><h2>Résultats</h2><span id="result-count" aria-live="polite"></span></div>
+      <div id="pokemon-grid" class="pokemon-grid" aria-live="polite"></div>
+      <button id="load-more" class="secondary hidden" type="button">Afficher plus</button>
     </section>
 
     <section id="ranking" class="view">
@@ -63,10 +67,10 @@
     <section id="compare" class="view">
       <div class="section-heading"><div><p class="eyebrow">Duel</p><h1>Comparer deux Pokémon</h1></div></div>
       <div class="panel compare-selects">
-        <select id="compare-a"><option value="">Premier Pokémon</option></select>
+        <select id="compare-a" aria-label="Premier Pokémon"><option value="">Premier Pokémon</option></select>
         <span>VS</span>
-        <select id="compare-b"><option value="">Second Pokémon</option></select>
-        <button id="compare-btn" class="primary">Comparer</button>
+        <select id="compare-b" aria-label="Second Pokémon"><option value="">Second Pokémon</option></select>
+        <button id="compare-btn" class="primary" type="button">Comparer</button>
       </div>
       <div id="comparison" class="comparison"></div>
     </section>
@@ -79,7 +83,7 @@
           <div id="team-slots" class="team-slots"></div>
           <label>Nom de l'équipe<input id="team-name" placeholder="Ma team"></label>
           <label>Notes<textarea id="team-notes" rows="3" placeholder="Stratégie, conseils..."></textarea></label>
-          <button id="save-team" class="primary">Enregistrer l'équipe</button>
+          <button id="save-team" class="primary" type="button">Enregistrer l'équipe</button>
         </div>
         <div class="panel team-analysis">
           <h2>Couverture offensive</h2>
@@ -90,9 +94,9 @@
     </section>
   </main>
 
-  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Détails ou sélection d'un Pokémon">
     <div class="modal-card">
-      <button id="modal-close" class="modal-close">×</button>
+      <button id="modal-close" class="modal-close" type="button" aria-label="Fermer">×</button>
       <div id="modal-content"></div>
     </div>
   </div>
